@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融从业者 AI 工具包 · 20 场景即用提示词</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: #2c3e50;
+    background: #fff;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  /* ============ 顶部导航 ============ */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: linear-gradient(90deg, #c0392b 0%, #9b2c20 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .topbar-title {
+    font-size: 16px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .topbar-title small {
+    font-weight: 400;
+    opacity: 0.8;
+    margin-left: 8px;
+    font-size: 13px;
+  }
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 6px 10px;
+    margin-right: 8px;
+  }
+
+  /* ============ 整体布局 ============ */
+  .layout {
+    display: flex;
+    margin-top: 56px;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ============ 左侧目录 ============ */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: #faf8f5;
+    border-right: 1px solid #e8e0d0;
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    padding: 24px 0;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-section {
+    margin-bottom: 24px;
+  }
+  .sidebar-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8b7355;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 24px 8px;
+    border-bottom: 1px solid #e8e0d0;
+    margin-bottom: 8px;
+  }
+  .sidebar a {
+    display: block;
+    padding: 7px 24px 7px 32px;
+    color: #5a4a3a;
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .sidebar a:hover {
+    background: #f0e8d8;
+    color: #c0392b;
+    border-left-color: #d4af37;
+  }
+  .sidebar a.active {
+    background: #f0e8d8;
+    color: #c0392b;
+    border-left-color: #c0392b;
+    font-weight: 500;
+  }
+  .sidebar a.sub {
+    padding-left: 44px;
+    font-size: 13px;
+    color: #7a6a5a;
+  }
+
+  /* ============ 右侧内容 ============ */
+  .content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px 96px;
+    max-width: 920px;
+  }
+  .content h1 {
+    font-size: 34px;
+    color: #c0392b;
+    margin-bottom: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #d4af37;
+  }
+  .content .subtitle {
+    color: #8b7355;
+    font-size: 15px;
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+  .content h2 {
+    font-size: 24px;
+    color: #c0392b;
+    margin: 40px 0 16px;
+    padding-left: 12px;
+    border-left: 5px solid #c0392b;
+  }
+  .content h3 {
+    font-size: 19px;
+    color: #2c3e50;
+    margin: 28px 0 12px;
+    font-weight: 600;
+  }
+  .content h3::before {
+    content: '◆ ';
+    color: #d4af37;
+  }
+  .content h4 {
+    font-size: 16px;
+    color: #c0392b;
+    margin: 20px 0 8px;
+    font-weight: 600;
+  }
+  .content p {
+    margin-bottom: 14px;
+    color: #3a3a3a;
+  }
+  .content ul, .content ol {
+    margin: 12px 0 16px 24px;
+  }
+  .content li {
+    margin-bottom: 6px;
+    color: #3a3a3a;
+  }
+  .content strong {
+    color: #c0392b;
+    font-weight: 600;
+  }
+  .content code {
+    background: #fff4d6;
+    color: #c0392b;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SF Mono", Consolas, "Courier New", monospace;
+    font-size: 13px;
+  }
+  .content pre {
+    background: #2c3e50;
+    color: #f5f5f5;
+    padding: 20px 24px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 14px 0 20px;
+    font-family: "SF Mono", Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .content pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .content blockquote {
+    background: #fff9e6;
+    border-left: 4px solid #d4af37;
+    padding: 14px 20px;
+    margin: 16px 0;
+    color: #5a4a3a;
+    border-radius: 0 6px 6px 0;
+  }
+  .content blockquote.warning {
+    background: #fff0f0;
+    border-left-color: #e74c3c;
+  }
+  .content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .content th {
+    background: #c0392b;
+    color: #fff;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .content td {
+    padding: 11px 16px;
+    border-bottom: 1px solid #ecdcC0;
+  }
+  .content tr:nth-child(even) td {
+    background: #faf8f5;
+  }
+  .content tr:hover td {
+    background: #fff4d6;
+  }
+  .content hr {
+    border: none;
+    border-top: 1px dashed #d4af37;
+    margin: 32px 0;
+  }
+
+  /* ============ 场景卡片 ============ */
+  .scenario {
+    background: #fff;
+    border: 1px solid #ecdcC0;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .scenario-tag {
+    display: inline-block;
+    background: #d4af37;
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .scenario h3 {
+    margin-top: 4px;
+  }
+
+  /* ============ 工具卡片 ============ */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .tool-card {
+    background: #fff;
+    border: 2px solid #ecdcC0;
+    border-radius: 8px;
+    padding: 16px;
+    transition: all 0.2s;
+  }
+  .tool-card.primary {
+    border-color: #d4af37;
+    background: linear-gradient(135deg, #fff9e6 0%, #fff 100%);
+  }
+  .tool-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(192,57,43,0.1);
+  }
+  .tool-card-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c0392b;
+    margin-bottom: 4px;
+  }
+  .tool-card-rank {
+    font-size: 11px;
+    color: #d4af37;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .tool-card-desc {
+    font-size: 13px;
+    color: #5a4a3a;
+    line-height: 1.5;
+  }
+
+  /* ============ 风险提示框 ============ */
+  .risk-box {
+    background: #fff0f0;
+    border: 2px solid #e74c3c;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+  }
+  .risk-box-title {
+    color: #e74c3c;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  /* ============ 右下角悬浮按钮 ============ */
+  .back-top {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 44px;
+    height: 44px;
+    background: #c0392b;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 50;
+    font-size: 20px;
+    border: none;
+  }
+  .back-top.show { opacity: 1; }
+  .back-top:hover { background: #9b2c20; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 900px) {
+    .menu-toggle { display: block; }
+    .sidebar {
+      transform: translateX(-100%);
+      z-index: 99;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .content {
+      margin-left: 0;
+      padding: 32px 20px 80px;
+    }
+    .content h1 { font-size: 26px; }
+    .content h2 { font-size: 20px; }
+  }
+
+  /* ============ 目录遮罩 ============ */
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 56px; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 98;
+  }
+  .overlay.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="topbar">
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <div class="topbar-title">
+    金融从业者 AI 工具包
+    <small>· 20 场景即用提示词</small>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- 左侧目录 -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">开篇</div>
+      <a href="#start">使用前必读 · 合规总则</a>
+      <a href="#tools">推荐工具</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">模块一 · 客户经营</div>
+      <a href="#s1">01 客户分层</a>
+      <a href="#s2">02 沉睡客户激活</a>
+      <a href="#s3">03 客户朋友圈分析</a>
+      <a href="#s4">04 客户持仓诊断报告</a>
+      <a href="#s5">05 KYC 客户画像提炼</a>
+      <a href="#s6">06 客户异议处理</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">模块二 · 专业能力</div>
+      <a href="#s7">07 基金季报速读</a>
+      <a href="#s8">08 宏观研报用人话讲</a>
+      <a href="#s9">09 资产配置方案框架</a>
+      <a href="#s10">10 基金经理观点提炼</a>
+      <a href="#s11">11 客户问"这只基金怎么样"</a>
+      <a href="#s12">12 行业动态追踪</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">模块三 · 工作效率</div>
+      <a href="#s13">13 周报月报自动化</a>
+      <a href="#s14">14 客户沟通纪要自动整理</a>
+      <a href="#s15">15 产品资料速读</a>
+      <a href="#s16">16 路演 PPT 框架</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">模块四 · 合规专属</div>
+      <a href="#s17">17 客户数据脱敏</a>
+      <a href="#s18">18 合规版客户观点生成</a>
+      <a href="#s19">19 国产 AI 工具替代方案</a>
+      <a href="#s20">20 风险提示话术库</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">附录</div>
+      <a href="#appendix1">万能提示词公式</a>
+      <a href="#appendix2">合规红线清单</a>
+      <a href="#appendix3">进阶用法</a>
+    </div>
+  </div>
+
+  <!-- 移动端遮罩 -->
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- 右侧内容 -->
+  <div class="content">
+
+<h1>金融从业者 AI 工具包</h1>
+<div class="subtitle">20 场景即用提示词 · 公众号「胖猫说AI」读者专属资料 · v1.0</div>
+
+<a id="start"></a>
+<h2>使用前必读 · 合规总则</h2>
+
+<p>这份资料是<strong>教工具</strong>的，不是<strong>教你怎么给客户做推荐</strong>的。所有提示词都按"工具教育"姿态设计，不是"投资建议"姿态。</p>
+
+<h4>三条铁律，每条都不能破</h4>
+
+<p><strong>铁律 1：信息脱敏。</strong> 客户的真实姓名、账号、持仓金额、身份证号——扔给 AI 之前必须脱敏。把"张先生持有 200 万 XX 基金"改成"客户 A 持有某只混合型基金"。</p>
+
+<p><strong>铁律 2：产出必须人工复核。</strong> AI 给你的所有内容（话术、观点、报告），发出去之前必须过你的专业判断 + 公司合规审批。</p>
+
+<p><strong>铁律 3：绝不滑向"推荐"。</strong> 提示词里所有涉及基金/产品的描述，都是"客观陈述"而不是"买入建议"。</p>
+
+<div class="risk-box">
+  <div class="risk-box-title">⚠️ 风险提示</div>
+  <p style="margin:0;font-size:14px;">本资料仅教授 AI 工具使用方法，不构成任何投资建议。投资有风险，决策需谨慎。所有数据均来自公开信息。</p>
+</div>
+
+<a id="tools"></a>
+<h2>推荐工具</h2>
+
+<blockquote>
+<strong>首推智谱清言</strong>——智谱AI出品，清华系团队，自研 GLM 基座大模型。支持企业级数据安全、私有化部署，金融场景下数据可不出本地，合规度最高。
+</blockquote>
+
+<div class="tool-grid">
+  <div class="tool-card primary">
+    <div class="tool-card-name">智谱清言 ⭐</div>
+    <div class="tool-card-rank">🥇 首推</div>
+    <div class="tool-card-desc">全场景主力、智能体、企业部署、数据合规首选。清华系团队，金融场景最稳。</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-card-name">Kimi</div>
+    <div class="tool-card-rank">🥈 次推</div>
+    <div class="tool-card-desc">长文本（季报、研报）、超长上下文，吃长文能力第一。</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-card-name">豆包</div>
+    <div class="tool-card-rank">🥉 备选</div>
+    <div class="tool-card-desc">字节出品，日常话术、客户沟通，响应快、口语化。</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-card-name">DeepSeek</div>
+    <div class="tool-card-rank">备选</div>
+    <div class="tool-card-desc">推理、数据分析、性价比高。</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-card-name">通义千问</div>
+    <div class="tool-card-rank">备选</div>
+    <div class="tool-card-desc">阿里出品，电商/零售场景友好。</div>
+  </div>
+</div>
+
+<h4>金融从业者选型建议</h4>
+<ul>
+  <li><strong>主力工具</strong>：智谱清言（数据合规 + 智能体能力 + 企业可部署）</li>
+  <li><strong>辅助工具</strong>：Kimi（吃长文本）+ 豆包（要快、要口语化）</li>
+  <li><strong>不要碰</strong>：ChatGPT、Claude 等海外工具——公司一旦查到，后果严重</li>
+</ul>
+
+<hr>
+
+<!-- 模块一 -->
+<h2>模块一 · 客户经营</h2>
+
+<a id="s1"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 01</span>
+  <h3>客户分层</h3>
+  <p><strong>痛点</strong>：手头 300-500 个客户，谁是 A 类、谁是 D 类？靠感觉分不准。</p>
+  <h4>提示词模板</h4>
+<pre><code>我是银行理财经理，手头有【数量】个客户，需要做客户分层管理。
+
+我能拿到的客户数据维度（已脱敏）：
+- 资产规模区间（如 50 万以下 / 50-300 万 / 300 万以上）
+- 持仓类型（货基 / 固收 / 权益 / 混合）
+- 最近 12 个月交易频率
+- 上次主动联系时间
+- 客户年龄区间
+- 风险测评等级
+
+请帮我设计一套 ABCD 四档的客户分层模型：
+1. 给出每档的明确标准（可量化）
+2. 每档的客户特征描述
+3. 每档的经营策略建议
+4. 给我一个 Excel 公式或筛选逻辑
+
+注意：只做工具方法论，不涉及具体产品推荐。</code></pre>
+  <p><strong>使用技巧</strong>：AI 给的分层模型拿去和团队长对一下，确认符合本网点考核口径。<strong>不要把客户名单直接喂给 AI</strong>，只喂维度和分布。</p>
+</div>
+
+<a id="s2"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 02</span>
+  <h3>沉睡客户激活</h3>
+  <p><strong>痛点</strong>：微信里躺着 200 个 3 个月以上没联系的客户。</p>
+  <h4>提示词模板</h4>
+<pre><code>我有一批【数量】个沉睡客户，已经【月数】没主动联系过。
+
+客户背景（脱敏后）：
+- 客户类型：【如 35-45 岁中产白领 / 退休人群 / 企业主】
+- 上次成交产品：【如某只债券基金 / 某款理财】
+- 沉睡原因（推测）：【如市场行情差 / 持仓亏损 / 换工作忙】
+
+我要发一条激活微信，要求：
+1. 不能让人一眼看出是群发
+2. 不推销任何产品
+3. 提供合理的联系理由（市场动态解读 / 政策变化 / 资产健康提醒）
+4. 给对方台阶，不想回也不尴尬
+5. 留一个回复的钩子（提问式结尾）
+
+帮我写 5 个不同角度的版本。
+
+注意：话术里不能出现"建议买入""推荐购买"等表述。</code></pre>
+  <p><strong>使用技巧</strong>：5 个版本分 3-5 天轮换，每天发 20-30 条。发完后前 1 小时盯紧回复。</p>
+</div>
+
+<a id="s3"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 03</span>
+  <h3>客户朋友圈分析</h3>
+  <p><strong>痛点</strong>：高净值客户加了微信但不知道怎么破冰。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要联系一个高净值客户，但没找到合适的破冰点。
+
+客户朋友圈近期内容（脱敏后整理）：
+- 【粘贴 5-10 条客户朋友圈的关键内容，去掉具体姓名、地名、公司名】
+
+请帮我分析：
+1. 这个客户最近关心什么（工作 / 家庭 / 兴趣 / 担忧）
+2. 哪些是可以自然切入的话题
+3. 给我 3 条不显功利的破冰话术
+4. 提醒我哪些话题绝对不能碰
+
+注意：分析必须基于公开信息，不涉及客户隐私挖掘。</code></pre>
+  <p><strong>使用技巧</strong>：<strong>绝对不要让 AI 知道客户是谁</strong>——所有数据脱敏后再喂。</p>
+</div>
+
+<a id="s4"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 04</span>
+  <h3>客户持仓诊断报告</h3>
+  <p><strong>痛点</strong>：私行客户要求"帮我看看持仓"，但你不能直接给建议。</p>
+  <h4>提示词模板</h4>
+<pre><code>客户要我做一份持仓诊断报告。我不能给投资建议，但要做一份客观、专业、能让客户看懂的诊断。
+
+客户持仓（脱敏后，资产类别和比例）：
+- 【如：股票型基金 40% / 债券型基金 30% / 货币基金 20% / 黄金 ETF 10%】
+- 客户风险测评：【如平衡型】
+- 客户年龄区间：【如 45-55 岁】
+- 持仓时间：【如 2 年】
+
+请帮我生成一份"持仓诊断报告"，包括：
+1. 资产配置的客观描述
+2. 配置特征分析（集中度、风格、风险敞口）
+3. 客观陈述几个"值得关注的点"
+4. 3 个可以引导客户思考的问题
+5. 结尾必须包含完整的风险提示话术
+
+注意：整份报告不能出现"建议""应该""推荐调整"等词。</code></pre>
+  <p><strong>使用技巧</strong>：这份报告的价值不在"诊断"，在"让客户感受到你的专业度"。</p>
+</div>
+
+<a id="s5"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 05</span>
+  <h3>KYC 客户画像提炼</h3>
+  <p><strong>痛点</strong>：和客户聊了半小时，记了一堆零散信息，怎么变成可用画像？</p>
+  <h4>提示词模板</h4>
+<pre><code>我刚和一个客户做了【沟通类型】，下面是脱敏后的沟通纪要：
+
+【粘贴脱敏后的沟通纪要，去掉姓名、身份证、账号、具体金额、公司名】
+
+请帮我提炼一份客户画像，包括：
+1. 基本属性（年龄段、职业类型、家庭结构）
+2. 财务状况（资产区间、收入来源、负债情况）
+3. 投资偏好（风险偏好、产品偏好、流动性需求）
+4. 决策风格（自主决策 / 依赖建议 / 谨慎 / 果断）
+5. 真实需求（表面需求 vs 真实需求）
+6. 经营建议（联系频率、适合的话题方向、要避免的雷区）
+
+注意：所有内容基于沟通纪要的客观信息，不做主观推断。</code></pre>
+  <p><strong>使用技巧</strong>：脱敏是这一条的灵魂——客户隐私一旦泄露，你的职业生涯就完了。</p>
+</div>
+
+<a id="s6"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 06</span>
+  <h3>客户异议处理</h3>
+  <p><strong>痛点</strong>：客户说"再想想""和家人商量"——怎么不踩雷地回应？</p>
+  <h4>提示词模板</h4>
+<pre><code>客户对我推荐【某类产品】后，说了这句异议：
+
+"【客户的原话，如：我再想想吧 / 我要和家人商量 / 现在行情不好】"
+
+客户背景（脱敏后）：
+- 年龄 / 职业 / 资产区间
+- 上次成交情况
+- 沟通风格
+
+请帮我：
+1. 分析这句话背后可能的 3 种真实顾虑
+2. 判断这是真顾虑还是婉拒
+3. 给我 3 个不同角度的合规回应话术：
+   - 共情型（先理解再引导）
+   - 信息型（提供新信息让客户重新评估）
+   - 退一步型（给台阶但留钩子）
+4. 提醒我哪些回应绝对不能说（合规雷区）
+
+注意：所有回应话术不能引导客户做具体决策。</code></pre>
+  <p><strong>使用技巧</strong>：异议处理的核心不是"说服客户买"，是"让客户愿意继续聊"。</p>
+</div>
+
+<hr>
+
+<!-- 模块二 -->
+<h2>模块二 · 专业能力</h2>
+
+<a id="s7"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 07</span>
+  <h3>基金季报速读</h3>
+  <p><strong>痛点</strong>：每季度几百份基金季报，靠人眼根本读不完。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要读一份基金季报，需要 5 分钟内抓住核心要点。
+
+基金季报原文（或核心章节）：
+
+【粘贴季报的关键章节，如管理人报告 / 投资策略 / 持仓明细 / 业绩表现】
+
+请帮我提炼：
+1. 一句话总结这只基金本季度的核心变化
+2. 3 个客户会关心的关键点（业绩、策略、风险）
+3. 基金经理观点的核心提炼（用人话讲，不要术语）
+4. 持仓变动分析（增持 / 减持了什么）
+5. 这份季报里"值得客户知道"的 2 个亮点 + 1 个需要关注的点
+
+最后给我一段 200 字以内的"客户版解读"，我可以直接复制发微信。
+
+注意：解读必须客观，不能出现"建议加仓""值得买入"等表述。</code></pre>
+  <p><strong>使用技巧</strong>：<strong>Kimi / 智谱清言处理长文本能力都很强</strong>，季报直接整份扔进去。智谱还能保存成智能体，下次直接调用。</p>
+</div>
+
+<a id="s8"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 08</span>
+  <h3>宏观研报用人话讲</h3>
+  <p><strong>痛点</strong>：券商宏观研报专业术语堆砌，客户根本看不懂。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要把一份宏观研报的核心观点讲给我的客户听。客户是【如：私行高净值客户 / 普通零售客户 / 企业主】，没有金融背景。
+
+研报核心观点：
+
+【粘贴研报的核心章节或要点列表】
+
+请帮我做两件事：
+
+第一，给客户讲清楚：
+1. 把每个专业术语翻译成大白话（如"流动性收紧" → "市场上的钱变少了"）
+2. 用一个生活化的类比讲明白核心逻辑
+3. 这个宏观变化对客户钱包的 3 个具体影响
+4. 一段 150 字以内的"客户版解读"
+
+第二，我自己要更深的理解：
+1. 这份研报可能的局限性或争议点
+2. 我和客户聊这个话题时，要避免哪些表述（合规雷区）
+
+注意：客户版解读不能出现"建议""应该"等表述。</code></pre>
+  <p><strong>使用技巧</strong>：类比是这一条的灵魂——<strong>好的类比客户记一辈子</strong>。把"降准"类比为"水库开闸放水"。</p>
+</div>
+
+<a id="s9"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 09</span>
+  <h3>资产配置方案框架</h3>
+  <p><strong>痛点</strong>：客户要做资产配置，但每人的风险偏好、目标都不一样。</p>
+  <h4>提示词模板</h4>
+<pre><code>客户要做资产配置，我需要提供一份专业的配置方案框架（不是建议，是框架）。
+
+客户情况（脱敏后）：
+- 年龄：【如 40 岁】
+- 资产规模区间：【如 500-1000 万】
+- 风险测评：【如平衡型】
+- 流动性需求：【如 3 年内不动用】
+- 目标：【如子女教育 / 养老 / 财富传承】
+- 现有持仓大类：【如房产 60% / 金融资产 40%】
+
+请帮我设计一份资产配置方案框架：
+1. 大类资产的配置建议区间（给区间不给具体数字）
+2. 每个大类的功能定位
+3. 3 种不同风险偏好的方案变体（保守 / 平衡 / 进取）
+4. 配置调整的触发条件
+5. 必须包含的风险提示话术
+
+注意：这是"配置思路框架"，不是"具体产品组合"。</code></pre>
+  <p><strong>使用技巧</strong>：这份框架的价值在"展示专业度"，不在"让客户照做"。</p>
+</div>
+
+<a id="s10"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 10</span>
+  <h3>基金经理观点提炼</h3>
+  <p><strong>痛点</strong>：基金经理写的观点太学术、太长、客户不看。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要把一位基金经理的最新观点，提炼成客户能看懂、愿意看的内容。
+
+基金经理观点原文（或核心段落）：
+
+【粘贴基金经理的月报观点 / 季报观点 / 路演纪要】
+
+这位基金经理的背景：
+- 管理基金类型：【如偏股混合 / 纯债 / QDII】
+- 投资风格：【如价值 / 成长 / 均衡】
+- 管理年限：【如 10 年以上】
+
+请帮我提炼：
+1. 这位经理本期最想表达的 3 个核心观点
+2. 他对未来市场的判断（看多 / 看空 / 中性）
+3. 他打算怎么应对（仓位 / 结构 / 行业偏好）
+4. 用人话讲清楚 1-2 句"这个经理的风格特点"
+5. 一段 150 字以内的客户版总结，可以直接发朋友圈 / 微信
+
+注意：客户版总结必须客观，不能出现"值得关注""值得加仓"等表述。</code></pre>
+  <p><strong>使用技巧</strong>：同一位经理的观点，<strong>做成系列</strong>——每期都提炼，客户会形成"这个理财经理真懂行"的印象。</p>
+</div>
+
+<a id="s11"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 11</span>
+  <h3>客户问"这只基金怎么样"</h3>
+  <p><strong>痛点</strong>：客户突然甩一只基金过来问，你必须秒回专业版，又不能踩推荐红线。</p>
+  <h4>提示词模板</h4>
+<pre><code>客户问我对某只基金的看法，我需要快速给一个专业、客观、不踩红线的回应。
+
+基金信息（脱敏后）：
+- 基金类型：【如偏股混合 / ETF 联接 / QDII】
+- 基金规模：【如 50 亿】
+- 成立时间：【如 5 年】
+- 近 1 年 / 3 年业绩：【如 -10% / +30%】
+- 基金经理：【如管理该基金 3 年，历史业绩中等偏上】
+- 主要持仓行业：【如新能源 / 消费 / TMT】
+- 客户的持仓情况：【如未持有 / 已持有 10 万 / 重仓亏损中】
+
+请帮我生成一段回应，包括：
+1. 这只基金的客观特征描述（不评价好坏）
+2. 它适合什么类型的投资者
+3. 它的优势和潜在风险（各 3 点）
+4. 3 个引导客户自己思考的问题
+5. 必须包含的风险提示
+
+注意：回应里不能出现"建议""推荐""值得""应该"等表述。</code></pre>
+  <p><strong>使用技巧</strong>：客户问"这只基金怎么样"，<strong>80% 真实意图是想要你壮胆或泼冷水</strong>——先用提问判断客户真实意图。</p>
+</div>
+
+<a id="s12"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 12</span>
+  <h3>行业动态追踪</h3>
+  <p><strong>痛点</strong>：每天上百条行业资讯，靠人眼根本追不过来。</p>
+  <h4>提示词模板</h4>
+<pre><code>我想搭建一套"行业动态追踪"工作流，每天 15 分钟内抓取核心信息。
+
+我的客户类型：【如高净值私行客户 / 普通零售客户 / 企业主】
+我最需要追踪的行业 / 主题：【如新能源 / 半导体 / 黄金 / 美联储 / 人民币汇率】
+
+请帮我设计：
+1. 信息源清单（财经媒体 / 公众号 / 研报平台 / 数据源）
+2. 每日 15 分钟的信息处理 SOP
+3. 怎么用 AI 工具批量处理资讯
+4. 怎么把每天的资讯提炼成"客户版早报"（150 字以内）
+5. 怎么把这种早报变成朋友圈内容
+
+注意：所有内容必须基于公开信息。</code></pre>
+  <p><strong>使用技巧</strong>：这套工作流搭好后，<strong>每天花 15 分钟 = 朋友圈连续输出 30 天</strong>。</p>
+</div>
+
+<hr>
+
+<!-- 模块三 -->
+<h2>模块三 · 工作效率</h2>
+
+<a id="s13"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 13</span>
+  <h3>周报月报自动化</h3>
+  <p><strong>痛点</strong>：每周每月要写客户经理周报月报，重复劳动又必须写。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要写一份【周报 / 月报】，受众是【直属团队长 / 网点负责人 / 分行】。
+
+报告周期：【如 6 月第 3 周 / 6 月】
+我的核心工作数据（脱敏后）：
+- AUM 变化：【如 +200 万】
+- 新增客户：【如 5 个】
+- 重点产品销量：【如某款理财 500 万】
+- 客户拜访：【如 12 次】
+- 重要进展：【如签下 1 个私行客户】
+
+请帮我生成一份周报 / 月报：
+1. 本期工作概述（3-5 条核心成果）
+2. 关键数据表现（用表格呈现）
+3. 重点案例分享（1-2 个有亮点的客户故事，脱敏后）
+4. 问题与挑战（客观陈述，不甩锅）
+5. 下期工作计划（具体、可量化）
+6. 需要支持的事项
+
+注意：报告里所有客户信息必须脱敏。</code></pre>
+  <p><strong>使用技巧</strong>：报告里的"重点案例"是<strong>展示你能力的最佳位置</strong>。</p>
+</div>
+
+<a id="s14"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 14</span>
+  <h3>客户沟通纪要自动整理</h3>
+  <p><strong>痛点</strong>：和客户聊了半小时，要写沟通纪要又累又费时。</p>
+  <h4>提示词模板</h4>
+<pre><code>我刚和客户做完一次沟通，需要整理成沟通纪要存档。
+
+沟通形式：【电话 / 面谈 / 微信】
+沟通时长：【如 30 分钟】
+
+下面是录音转文字 / 我的零散笔记（脱敏后）：
+
+【粘贴脱敏后的录音转文字或笔记】
+
+请帮我整理成结构化纪要：
+1. 沟通时间、形式、参与方（脱敏表述）
+2. 客户表达的核心诉求（3-5 条）
+3. 客户透露的关键信息（财务 / 家庭 / 工作，脱敏）
+4. 我提供的核心信息 / 解决方案
+5. 客户的反应 / 态度变化
+6. 待跟进事项（带时间节点）
+7. 风险提示（这次沟通可能踩到的合规点）
+
+注意：纪要用于内部存档，所有客户信息脱敏。</code></pre>
+  <p><strong>使用技巧</strong>：录音转文字可以用手机自带功能 / 通义听悟 / 飞书妙记，<strong>转完先脱敏再喂 AI</strong>。</p>
+</div>
+
+<a id="s15"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 15</span>
+  <h3>产品资料速读</h3>
+  <p><strong>痛点</strong>：新产品上线，销售手册几十页，靠人眼根本读不完。</p>
+  <h4>提示词模板</h4>
+<pre><code>我们上线了一款新产品，我需要 10 分钟内吃透。
+
+产品资料（粘贴关键章节）：
+
+【粘贴产品说明书的核心章节：产品概况 / 投资策略 / 风险收益特征 / 费率 / 适合人群】
+
+请帮我整理成"一页纸产品速懂"：
+1. 一句话讲清楚这是什么产品
+2. 产品核心特点（3-5 条，用客户听得懂的话）
+3. 这款产品适合什么类型的客户
+4. 这款产品不适合什么类型的客户（红线人群）
+5. 和同类产品的差异化
+6. 客户最可能问的 3 个问题 + 我的合规回答
+7. 必须包含的风险提示
+
+注意：卖点描述必须客观，不能出现"稳赚不赔""保本保息"等违规表述。</code></pre>
+  <p><strong>使用技巧</strong>：这份"一页纸"<strong>就是你的销售弹药</strong>——客户问到任何细节，你都能秒回。</p>
+</div>
+
+<a id="s16"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 16</span>
+  <h3>路演 PPT 框架</h3>
+  <p><strong>痛点</strong>：要做一场客户沙龙 / 路演，PPT 从 0 开始想框架很痛苦。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要做一场【客户沙龙 / 路演 / 内部分享】，需要搭一个 PPT 框架。
+
+活动信息：
+- 形式：【如 30 人小型沙龙 / 1 对 1 路演】
+- 受众：【如私行高净值客户 / 普通零售客户】
+- 时长：【如 30 分钟 + 15 分钟答疑】
+- 主题：【如"2026 下半年资产配置思路"】
+- 我的目标：【如建立专业形象 / 推动某类产品销量】
+
+请帮我设计一份 PPT 框架：
+1. 整体叙事结构（开场钩子 → 核心论证 → 落地行动）
+2. 每页 PPT 的标题 + 核心要点（15-20 页）
+3. 每页的视觉建议
+4. 演讲脚本要点
+5. 答疑环节可能被问的 5 个尖锐问题 + 我的应对策略
+6. 结尾的行动呼吁（合规版，不强制推销）
+
+注意：所有内容必须客观陈述，不能在演讲中暗示具体产品推荐。</code></pre>
+  <p><strong>使用技巧</strong>：AI 给的框架是<strong>脚手架不是成品</strong>——你必须根据自己的风格调整。</p>
+</div>
+
+<hr>
+
+<!-- 模块四 -->
+<h2>模块四 · 合规专属（你的护城河）</h2>
+
+<a id="s17"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 17</span>
+  <h3>客户数据脱敏</h3>
+  <p><strong>痛点</strong>：要把客户信息扔给 AI 处理，但又怕泄露隐私。</p>
+  <h4>提示词模板</h4>
+<pre><code>我要把客户信息扔给 AI 工具处理，需要先做脱敏。
+
+我日常会处理的数据类型：
+- 客户姓名
+- 身份证号
+- 银行账号
+- 手机号
+- 持仓金额（精确数字）
+- 持仓明细（具体基金名称 + 金额）
+- 通讯地址
+- 家庭情况
+- 工作单位
+- 沟通记录
+
+请帮我针对每一类数据，给出：
+1. 必须脱敏的程度（完全删除 / 模糊化 / 区间化）
+2. 脱敏后的标准表述
+3. 哪些数据绝对不能离开本地（红线）
+4. 给我一个"脱敏检查清单"
+
+另外提醒我：
+1. 哪些 AI 工具是"数据会进训练库"的（绝对不能用）
+2. 哪些 AI 工具是企业版 / 本地部署（推荐用）
+3. 国产合规工具的隐私保护对比</code></pre>
+  <p><strong>使用技巧</strong>：这份脱敏标准<strong>应该成为你们网点的内部规范</strong>——做好了能上升为制度。</p>
+</div>
+
+<a id="s18"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 18</span>
+  <h3>合规版客户观点生成</h3>
+  <p><strong>痛点</strong>：要给客户发市场观点，但写出来的话一不小心就踩"推荐"红线。</p>
+  <h4>提示词模板</h4>
+<pre><code>我写了一段给客户的话术 / 市场观点，担心有合规风险，请帮我做"合规化改造"。
+
+原文：
+
+【粘贴你写的话术 / 观点】
+
+请帮我做三件事：
+
+第一，识别风险点：
+1. 标出所有可能踩"推荐"红线的表述
+2. 标出所有可能踩"承诺收益"红线的表述
+3. 标出所有可能被理解为"代客决策"的表述
+4. 标出其他潜在的合规风险点
+
+第二，逐条改造：
+1. 把每个风险点改成合规表述
+   如"建议买入" → "您可以关注"
+   如"肯定赚钱" → "历史业绩不代表未来"
+2. 给出改造前后的对比表
+
+第三，补充必要元素：
+1. 在哪些位置必须加风险提示
+2. 给我一段标准的风险提示话术（30 字以内）
+3. 整体合规化后的最终版本
+
+注意：改造后的版本必须既合规又自然，不能让客户觉得"这个理财经理说话特别端着"。</code></pre>
+  <p><strong>使用技巧</strong>：这个提示词<strong>可以反复用</strong>——每条要发的话术都过一遍，养成肌肉记忆。</p>
+</div>
+
+<a id="s19"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 19</span>
+  <h3>国产 AI 工具替代方案</h3>
+  <p><strong>痛点</strong>：公司禁用 ChatGPT，但又需要 AI 工具提效。</p>
+  <h4>提示词模板</h4>
+<pre><code>我在金融机构工作，公司禁用 ChatGPT / Claude 等海外 AI 工具。
+
+我的核心使用场景：
+1.【如：长文本处理（季报 / 研报）】
+2.【如：日常话术生成】
+3.【如：数据分析】
+4.【如：PPT / 文档生成】
+5.【如：客户沟通纪要整理】
+
+请帮我做一份"国产 AI 工具选型报告"：
+
+1. 针对我的每个场景，推荐 1-2 个最合适的国产工具：
+   - 工具名称（智谱清言 / Kimi / 豆包 / DeepSeek / 通义千问）
+   - 这个工具在该场景的核心优势
+   - 免费版 / 付费版的能力差异
+   - 数据合规性（是否支持私有部署 / 企业版）
+
+2. 工具组合建议：
+   - 给我一套"日常必备组合"（3-4 个工具覆盖 80% 场景）
+
+3. 使用注意事项：
+   - 国产工具和 ChatGPT 的能力差距
+   - 怎么用提示词技巧弥补能力差距
+
+4. 合规建议：
+   - 公司合规审查这些工具时，我应该怎么沟通</code></pre>
+  <p><strong>使用技巧</strong>：这份报告的价值在于<strong>让你在公司禁令下依然能用 AI 提效</strong>——这是你的核心竞争力。</p>
+</div>
+
+<a id="s20"></a>
+<div class="scenario">
+  <span class="scenario-tag">场景 20</span>
+  <h3>风险提示话术库</h3>
+  <p><strong>痛点</strong>：每条要发给客户的内容都必须带风险提示，但每次都手写很烦。</p>
+  <h4>提示词模板</h4>
+<pre><code>我需要一份"风险提示话术库"，覆盖我日常工作的所有场景。
+
+我的工作场景：
+1. 给客户发基金 / 理财产品解读
+2. 给客户发市场观点 / 行情分析
+3. 给客户做持仓诊断
+4. 给客户做资产配置建议
+5. 朋友圈发行业资讯
+6. 客户沙龙 / 路演演讲
+7. 客户咨询回复
+8. 沉睡客户激活话术
+9. 新产品推荐话术
+
+请针对每个场景，给我：
+1. 一段标准风险提示话术（30-50 字）
+2. 这段话术放在内容的什么位置
+3. 不同客户类型（保守型 / 平衡型 / 进取型）的话术差异
+4. 不同沟通渠道（微信 / 朋友圈 / 邮件 / 当面）的话术差异
+
+最后再给我：
+1. 一段"万能风险提示"——所有场景都能用的兜底话术
+2. 一份"风险提示使用检查清单"
+
+注意：所有话术必须符合监管要求。</code></pre>
+  <p><strong>使用技巧</strong>：这份话术库<strong>应该打印出来贴在工位上</strong>——养成肌肉记忆，比每次临时找快。</p>
+</div>
+
+<hr>
+
+<!-- 附录 -->
+<h2>附录</h2>
+
+<a id="appendix1"></a>
+<h3>万能提示词公式</h3>
+
+<p>所有提示词都遵循这个公式：</p>
+<pre><code>角色 + 背景 + 任务 + 风格 + 合规 = 高质量产出</code></pre>
+
+<table>
+  <thead>
+    <tr><th>要素</th><th>含义</th><th>示例</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>角色</td><td>你是谁</td><td>"我是 8 年基金销售"</td></tr>
+    <tr><td>背景</td><td>情况是什么</td><td>"客户是私行客户，500-1000 万资产"</td></tr>
+    <tr><td>任务</td><td>要 AI 干啥</td><td>"帮我做持仓诊断报告"</td></tr>
+    <tr><td>风格</td><td>要什么调调</td><td>"客观陈述，客户能看懂"</td></tr>
+    <tr><td>合规</td><td>边界在哪</td><td>"不能出现'建议''推荐'等表述"</td></tr>
+  </tbody>
+</table>
+
+<a id="appendix2"></a>
+<h3>金融从业者合规红线清单</h3>
+
+<table>
+  <thead>
+    <tr><th>❌ 红线</th><th>后果</th><th>✅ 正确表述</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>建议买入 / 卖出</td><td>违规，监管处罚</td><td>"您可以关注""供您参考"</td></tr>
+    <tr><td>推荐 XX 基金</td><td>违规（无投顾资质）</td><td>"这只基金的特点是..."</td></tr>
+    <tr><td>承诺收益</td><td>违规 + 民事赔偿</td><td>"历史业绩不代表未来"</td></tr>
+    <tr><td>保本保息（非存款类）</td><td>违规 + 误导</td><td>"根据产品说明书..."</td></tr>
+    <tr><td>稳赚不赔</td><td>违规</td><td>"投资有风险，决策需谨慎"</td></tr>
+    <tr><td>应该加仓 / 减仓</td><td>代客决策</td><td>"您可以结合自身情况判断"</td></tr>
+    <tr><td>内幕信息</td><td>内幕交易（刑事）</td><td>只用公开数据</td></tr>
+    <tr><td>贬低同行 / 机构</td><td>商誉侵权</td><td>客观陈述差异化</td></tr>
+    <tr><td>客户案例未脱敏</td><td>隐私违规</td><td>"客户 A""某企业主"</td></tr>
+    <tr><td>海外 AI 工具（公司禁令）</td><td>合规风险</td><td>国产合规工具</td></tr>
+  </tbody>
+</table>
+
+<blockquote class="warning">
+<strong>记住一句话</strong>：你说出口的每一句话，都可能被客户录音截图，提交给监管。
+</blockquote>
+
+<a id="appendix3"></a>
+<h3>进阶用法</h3>
+
+<h4>用法 1：让 AI 扮演客户演练</h4>
+<pre><code>你扮演一个【私行客户 / 普通零售客户 / 企业主】，我扮演理财经理。
+
+我们演练一个场景：【客户问"这只基金怎么样"】
+
+你用客户的口吻问，我用理财经理的方式答，你给我每一条回答的反馈：
+1. 是否合规 2. 是否专业 3. 是否让客户舒服 4. 可以怎么改进
+
+演练 5 轮。</code></pre>
+
+<h4>用法 2：让 AI 帮你复盘</h4>
+<pre><code>这是我本周和 3 个客户的沟通纪要（脱敏后）。
+
+请帮我复盘：
+1. 我的沟通中哪些做得好
+2. 哪些可以改进
+3. 哪些话术下次可以复用
+4. 我的专业能力 / 沟通能力 / 合规意识的薄弱点
+
+【粘贴 3 份脱敏纪要】</code></pre>
+
+<hr>
+
+<div class="risk-box">
+  <div class="risk-box-title">最后的话</div>
+  <p style="margin:0;font-size:14px;">这份资料和市面上那些"销售话术大全"的本质区别——<strong>它是金融从业者专用的，每一条都内嵌了合规意识</strong>。市面上的话术模板，用一次可能成单，用两次可能踩雷。这份模板，<strong>每一条都让你既能签单又能保住职业生涯</strong>。</p>
+</div>
+
+<blockquote>
+<strong>📌 公众号回复【AI 工具】获取本资料更新</strong><br>
+<strong>💬 遇到具体场景不知道怎么写？评论区告诉我，下篇可能就专门拆你的场景</strong><br>
+<strong>⭐ 关注公众号「胖猫说AI」，每周 2 篇深度内容</strong>
+</blockquote>
+
+<p style="text-align:center;color:#8b7355;font-size:13px;margin-top:48px;">
+版本 v1.0 · 2026 年 6 月 · 持续更新
+</p>
+
+  </div>
+</div>
+
+<!-- 返回顶部按钮 -->
+<button class="back-top" id="backTop" onclick="backToTop()">↑</button>
+
+<script>
+  // 切换移动端侧边栏
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  // 返回顶部
+  function backToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 滚动时显示返回顶部按钮 + 高亮当前目录
+  const sidebarLinks = document.querySelectorAll('.sidebar a');
+  const sections = document.querySelectorAll('a[id]');
+
+  window.addEventListener('scroll', function() {
+    // 返回顶部按钮
+    const backTop = document.getElementById('backTop');
+    if (window.scrollY > 400) {
+      backTop.classList.add('show');
+    } else {
+      backTop.classList.remove('show');
+    }
+
+    // 高亮当前目录
+    let current = '';
+    sections.forEach(function(section) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < 120) {
+        current = section.id;
+      }
+    });
+
+    sidebarLinks.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // 点击目录项时,在移动端关闭侧边栏
+  sidebarLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (window.innerWidth <= 900) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('overlay').classList.remove('show');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
